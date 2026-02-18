@@ -1,0 +1,15 @@
+# --- Web Framework ---
+Flask
+python-dotenv
+
+# --- AI & LLM (Gemini 2.5 Support) ---
+google-genai
+langchain
+langchain-google-genai
+
+# --- PDF Processing ---
+pypdf
+
+# --- Utilities ---
+requests
+typing-extensions

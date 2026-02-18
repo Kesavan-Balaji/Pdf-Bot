@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini 2.5 PDF Analyst</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="background-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <main class="parent">
+        <aside class="div1 glass-card">
+            <div class="sidebar-top">
+                <div class="sidebar-header">
+                    <i data-lucide="layers"></i>
+                    <span>Documents</span>
+                </div>
+                
+                <div class="upload-zone" id="drop-zone">
+                    <i data-lucide="cloud-upload" style="color: var(--neon-cyan)"></i>
+                    <p id="upload-status">Drop PDF here</p>
+                    <input type="file" id="pdf-input" hidden accept="application/pdf">
+                </div>
+            </div>
+
+            <div class="file-list" id="file-list-container">
+                </div>
+
+            <div class="sidebar-footer">
+                <div class="user-badge">
+                    <div class="avatar">G</div>
+                    <div class="user-info">
+                        <span style="display: block; font-weight: 600;">Gemini 2.5 Flash</span>
+                        <span style="font-size: 0.75rem; color: var(--text-sub);">Pro Backend</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <header class="div2 glass-card">
+            <div class="header-content">
+                <div class="status-indicator">
+                    <span class="dot pulse" id="status-dot"></span>
+                    <span class="status-text" id="model-status">Model Ready</span>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn"><i data-lucide="share-2"></i></button>
+                    <button class="icon-btn"><i data-lucide="download"></i></button>
+                    <button class="action-btn primary" id="summarize-btn">Auto-Summarize</button>
+                </div>
+            </div>
+        </header>
+
+        <section class="div3 glass-card" id="main-viewport">
+            <div class="viewport-header">
+                <nav class="tabs">
+                    <button class="tab active" id="tab-analysis">Analysis</button>
+                    <button class="tab" id="tab-chat">Chat Logs</button>
+                </nav>
+            </div>
+            
+            <div class="content-area" id="chat-window">
+                <div class="welcome-msg" id="welcome-content">
+                    <h2 style="color: var(--neon-cyan)">System Online</h2>
+                    <p>Upload a document to initialize Gemini 2.5 Flash neural analysis.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="div4 glass-card">
+            <button class="settings-trigger" id="theme-toggle">
+                <i data-lucide="settings"></i>
+            </button>
+        </footer>
+
+        <section class="div5 glass-card">
+            <div class="chat-container">
+                <button class="attachment-btn"><i data-lucide="plus"></i></button>
+                <input type="text" placeholder="Query the document context..." id="chat-input" disabled>
+                <button class="send-btn" id="send-trigger">
+                    <i data-lucide="arrow-up"></i>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        const fileInput = document.getElementById('pdf-input');
+        const dropZone = document.getElementById('drop-zone');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-trigger');
+        const chatWindow = document.getElementById('chat-window');
+        const statusText = document.getElementById('model-status');
+        const statusDot = document.getElementById('status-dot');
+
+        // --- 1. THEME TOGGLE LOGIC ---
+        document.getElementById('theme-toggle').onclick = () => {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        };
+
+        // --- 2. UPLOAD LOGIC ---
+        dropZone.onclick = () => fileInput.click();
+
+        fileInput.onchange = async () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            statusText.innerText = "Analyzing PDF...";
+            statusDot.style.background = "var(--neon-purple)";
+            
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/upload', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (data.summary) {
+                    chatWindow.innerHTML = `
+                        <div class="summary-box animate-in">
+                            ${marked.parse(data.summary)}
+                        </div>
+                    `;
+                    chatInput.disabled = false;
+                    statusText.innerText = "Analysis Synced";
+                    statusDot.style.background = "#22c55e";
+                    
+                    document.getElementById('file-list-container').innerHTML = `
+                        <div class="file-item active">
+                            <i data-lucide="file-text" style="color: var(--neon-cyan)"></i>
+                            <div class="file-info">
+                                <span class="file-name">${data.filename}</span>
+                                <span class="file-size" style="color: var(--neon-purple)">Live Context</span>
+                            </div>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                }
+            } catch (err) {
+                statusText.innerText = "Connection Error";
+                console.error(err);
+            }
+        };
+
+        // --- 3. CHAT LOGIC ---
+        async function handleSendMessage() {
+            const query = chatInput.value.trim();
+            if (!query) return;
+
+            const userDiv = document.createElement('div');
+            userDiv.className = "message user-message";
+            userDiv.innerText = query;
+            chatWindow.appendChild(userDiv);
+            
+            chatInput.value = '';
+            statusText.innerText = "Gemini is thinking...";
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+                const data = await response.json();
+
+                const aiDiv = document.createElement('div');
+                aiDiv.className = "message ai-message";
+                aiDiv.innerHTML = marked.parse(data.response);
+                chatWindow.appendChild(aiDiv);
+                
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+                statusText.innerText = "Ready";
+            } catch (err) {
+                statusText.innerText = "API Offline";
+            }
+        }
+
+        sendBtn.onclick = handleSendMessage;
+        chatInput.onkeydown = (e) => { if(e.key === 'Enter') handleSendMessage(); };
+    </script>
+</body>
+</html>

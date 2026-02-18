@@ -1,0 +1,24 @@
+# Python virtual environment
+venv/
+ENV/
+env/
+
+# Python bytecode/cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables (if you ever use a .env file)
+.env
+
+# Flask Instance folder
+instance/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# VS Code or IDE settings (Optional but recommended)
+.vscode/
+.idea/
+uploads/

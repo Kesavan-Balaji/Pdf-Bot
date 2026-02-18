@@ -1,0 +1,318 @@
+/* --- Modern Variable System --- */
+:root {
+  --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  
+  /* Modern Dark Social Theme (Primary) */
+  --bg-gradient: linear-gradient(145deg, #0f172a 0%, #020617 100%);
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  
+  /* Neon Accents */
+  --neon-cyan: #00f2ff;
+  --neon-purple: #bc13fe;
+  --neon-glow: 0 0 15px rgba(0, 242, 255, 0.3);
+  
+  /* Text Colors */
+  --text-main: #f8fafc;
+  --text-sub: #94a3b8;
+  --accent-blue: #3b82f6;
+}
+
+/* --- Base Resets --- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--apple-font);
+  background: var(--bg-gradient);
+  color: var(--text-main);
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* --- Background Blobs (Slightly Dimmed for Social Look) --- */
+.background-blobs {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+}
+
+.blob {
+  position: absolute;
+  width: 600px; height: 600px;
+  filter: blur(100px);
+  opacity: 0.15;
+  border-radius: 50%;
+}
+
+.blob-1 { background: var(--neon-cyan); top: -10%; right: -10%; animation: move 20s infinite alternate; }
+.blob-2 { background: var(--neon-purple); bottom: -10%; left: -10%; animation: move 15s infinite alternate-reverse; }
+
+@keyframes move {
+  from { transform: translate(0, 0); }
+  to { transform: translate(120px, 120px); }
+}
+
+/* --- Layout Structure (Alignment Fixes) --- */
+.parent {
+  display: grid;
+  grid-template-columns: 280px repeat(4, 1fr);
+  grid-template-rows: 70px 1fr 1fr 1fr 80px;
+  gap: 20px;
+  width: 98vw;
+  height: 96vh;
+  padding: 15px;
+}
+
+/* --- Universal Glass Card --- */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Div 1: Sidebar (Alignment Correction) --- */
+.div1 {
+  grid-row: span 5;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  gap: 25px;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--neon-cyan);
+}
+
+.upload-zone {
+  border: 2px dashed var(--glass-border);
+  border-radius: 20px;
+  padding: 30px 15px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-zone:hover {
+  border-color: var(--neon-cyan);
+  background: rgba(0, 242, 255, 0.05);
+  box-shadow: var(--neon-glow);
+}
+
+.file-list {
+  flex-grow: 1;
+  overflow-y: auto;
+  margin-top: 10px;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.sidebar-footer {
+  margin-top: auto; /* Pushes element to bottom */
+  padding-top: 20px;
+  border-top: 1px solid var(--glass-border);
+}
+
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 35px;
+  height: 35px;
+  background: var(--neon-purple);
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+}
+
+/* --- Div 2: Header --- */
+.div2 {
+  grid-column: 2 / span 4;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+}
+
+.header-content {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot {
+  width: 8px; height: 8px;
+  background: #22c55e;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #22c55e;
+}
+
+.action-btn.primary {
+  background: var(--neon-cyan);
+  color: #000;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 100px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--neon-glow);
+  transition: transform 0.2s;
+}
+
+.action-btn.primary:hover {
+  transform: scale(1.05);
+}
+
+/* --- Div 3: Neon Analysis Center --- */
+.div3 {
+  grid-column: 2 / span 4;
+  grid-row: 2 / span 3;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(0, 242, 255, 0.3); /* Neon Border */
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 20px rgba(0, 242, 255, 0.05);
+}
+
+.viewport-header {
+  padding: 15px 24px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.content-area {
+  padding: 30px;
+  overflow-y: auto;
+  line-height: 1.6;
+}
+
+/* Analysis Text Styling */
+.summary-box h1, .summary-box h2 {
+  color: var(--neon-cyan);
+  margin-bottom: 15px;
+  text-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
+}
+
+.summary-box strong {
+  color: var(--neon-purple);
+}
+
+/* --- Div 4: Settings (Correction) --- */
+.div4 {
+  grid-column: 2;
+  grid-row: 5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.settings-trigger {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  color: var(--text-sub);
+  width: 50px; height: 50px;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.settings-trigger:hover {
+  color: var(--neon-cyan);
+  border-color: var(--neon-cyan);
+}
+
+/* --- Div 5: Chat Input --- */
+.div5 {
+  grid-column: 3 / span 3;
+  grid-row: 5;
+  display: flex;
+  align-items: center;
+}
+
+.chat-container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--glass-border);
+  border-radius: 100px;
+  padding: 10px 20px;
+  gap: 15px;
+}
+
+#chat-input {
+  flex: 1;
+  background: none; border: none; outline: none;
+  color: #fff; font-size: 1rem;
+}
+
+.send-btn {
+  background: var(--neon-cyan);
+  color: #000;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  display: flex; justify-content: center; align-items: center;
+  cursor: pointer;
+  box-shadow: var(--neon-glow);
+}
+
+/* --- Chat Bubbles (Social Theme) --- */
+.message {
+  max-width: 80%;
+  margin-bottom: 15px;
+  padding: 14px 18px;
+  border-radius: 20px;
+}
+
+.user-message {
+  align-self: flex-end;
+  background: var(--accent-blue);
+  color: white;
+  border-bottom-right-radius: 4px;
+  margin-left: auto;
+}
+
+.ai-message {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--glass-border);
+  border-bottom-left-radius: 4px;
+}
+
+/* Scrollbar Style */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
